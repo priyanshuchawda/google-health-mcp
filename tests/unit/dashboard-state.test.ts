@@ -3,10 +3,37 @@ import {
   DashboardSubmissionGate,
   LatestRequest,
   latestRangeForRefresh,
+  settingsValues,
   writeFeedback,
 } from "../../src/ui/dashboard-state.js";
 
 describe("dashboard state", () => {
+  it("reads non-default goals from the structured settings values payload", () => {
+    const result = {
+      content: [],
+      structuredContent: {
+        schema: { type: "object", properties: {} },
+        values: {
+          dailyStepsGoal: 10_000,
+          sleepHoursGoal: 8,
+          hydrationMlGoal: 2_500,
+          weeklyExerciseMinutesGoal: 150,
+        },
+      },
+    };
+    expect(settingsValues(result)).toEqual({
+      dailyStepsGoal: 10_000,
+      sleepHoursGoal: 8,
+      hydrationMlGoal: 2_500,
+      weeklyExerciseMinutesGoal: 150,
+    });
+  });
+
+  it("returns empty settings for absent or invalid structured values", () => {
+    expect(settingsValues({ content: [] })).toEqual({});
+    expect(settingsValues({ structuredContent: { values: null } })).toEqual({});
+  });
+
   it("moves the rolling seven-day window forward after midnight in its timezone", () => {
     const before = latestRangeForRefresh(
       null,

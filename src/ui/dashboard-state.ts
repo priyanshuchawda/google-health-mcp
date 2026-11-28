@@ -3,6 +3,17 @@ export interface DateRange {
   endDate: string;
 }
 
+/** Extracts the values payload defined by the OpenAI structured-settings result. */
+export function settingsValues(result: unknown): Record<string, unknown> {
+  if (result === null || typeof result !== "object") return {};
+  const structured = (result as Record<string, unknown>)["structuredContent"];
+  if (structured === null || typeof structured !== "object") return {};
+  const values = (structured as Record<string, unknown>)["values"];
+  return values !== null && typeof values === "object" && !Array.isArray(values)
+    ? (values as Record<string, unknown>)
+    : {};
+}
+
 export type WriteOutcome = "completed" | "pending" | "unconfirmed";
 
 export function writeFeedback(

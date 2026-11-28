@@ -16,6 +16,7 @@ import {
   LatestRequest,
   changedNumericFields,
   latestRangeForRefresh,
+  settingsValues,
   writeFeedback,
   type DateRange,
 } from "./dashboard-state.js";
@@ -481,10 +482,20 @@ async function submitPreferences(
       setStatus("No preference changes to save.");
       return;
     }
-    const result = await callTool("settings.update", { set: values });
+    const result = await app.callServerTool({
+      name: "settings.update",
+      arguments: { set: values },
+    });
+    if (result.isError)
+      throw new Error(
+        result.content
+          .filter((item) => item.type === "text")
+          .map((item) => item.text)
+          .join(" ") || "Could not save preferences.",
+      );
     preferences = {
       ...object(preferences),
-      ...object(result["settings"] ?? result),
+      ...settingsValues(result),
       ...values,
     };
     setStatus("Preferences saved.");
@@ -716,7 +727,7 @@ void app.connect().then(async () => {
       arguments: {},
     });
     if (!result.isError) {
-      preferences = unwrap(result as unknown as HealthData);
+      preferences = settingsValues(result);
       if (summary) render();
     }
   } catch {
