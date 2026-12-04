@@ -75,7 +75,7 @@
   },
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "1.4.0",
-    "@modelcontextprotocol/ext-apps": "^1.7.5",
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
     "@modelcontextprotocol/server": "2.4.0",
     "@openai/mcp-extensions": "^0.2.1",
     "google-auth-library": "^11.3.4",
